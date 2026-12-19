@@ -68,20 +68,17 @@ def logo(accent):
     ImageDraw.Draw(gmask).rounded_rectangle([2 * k, 2 * k, 62 * k, 62 * k], radius=17 * k, fill=255)
     out.alpha_composite(Image.composite(gloss, Image.new("RGBA", (S, S), (0, 0, 0, 0)), gmask))
     d = ImageDraw.Draw(out)
-    w = int(3.6 * k)
-    for (x1, x2, y, op) in [(11, 21, 24, 0.65), (8, 22, 32, 0.9), (11, 21, 40, 0.65)]:
-        layer = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(layer)
-        ld.line([(x1 * k, y * k), (x2 * k, y * k)], fill=(255, 255, 255, int(255 * op)), width=w)
-        r = w / 2
-        for cx in (x1 * k, x2 * k):
-            ld.ellipse([cx - r, y * k - r, cx + r, y * k + r], fill=(255, 255, 255, int(255 * op)))
-        out.alpha_composite(layer)
-    tri = [(29 * k, 19.5 * k), (48.5 * k, 32 * k), (29 * k, 44.5 * k)]
+    # OpTube mark: a ring (the "O") around a filled play triangle
+    ring = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    r_out, r_in = 20.6 * k, 16.4 * k
+    ImageDraw.Draw(ring).ellipse([32 * k - r_out, 32 * k - r_out, 32 * k + r_out, 32 * k + r_out], fill=(255, 255, 255, int(255 * 0.92)))
+    ImageDraw.Draw(ring).ellipse([32 * k - r_in, 32 * k - r_in, 32 * k + r_in, 32 * k + r_in], fill=(0, 0, 0, 0))
+    out.alpha_composite(ring)
+    tri = [(28 * k, 23.5 * k), (42 * k, 32 * k), (28 * k, 40.5 * k)]
     d.polygon(tri, fill=(255, 255, 255, 255))
-    d.line(tri + [tri[0]], fill=(255, 255, 255, 255), width=int(5 * k), joint="curve")
+    d.line(tri + [tri[0]], fill=(255, 255, 255, 255), width=int(3.6 * k), joint="curve")
     for (x, y) in tri:
-        r = 2.5 * k
+        r = 1.8 * k
         d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 255))
     return out
 
