@@ -2858,7 +2858,7 @@ impl AppView {
                     self.page = build_page(&self.route.clone(), window, cx);
                 }
             }
-            window.set_window_title(&format!("{} - Stream Tube", self.route.title()));
+            window.set_window_title(&format!("{} - OpTube", self.route.title()));
             cx.notify();
         }
     }
@@ -4879,7 +4879,7 @@ impl Render for AppView {
         if std::mem::take(&mut self.rebuild_page) {
             crate::ui::slot::clear_slot(cx);
             self.page = build_page(&self.route, window, cx);
-            window.set_window_title(&format!("{} - Stream Tube", self.route.title()));
+            window.set_window_title(&format!("{} - OpTube", self.route.title()));
         } else if std::mem::take(&mut self.reload_page) {
             // account changed: feeds that depend on it are rebuilt (the watch page keeps playing)
             if matches!(self.route, Route::Home | Route::Subscriptions | Route::Channels) {

@@ -225,9 +225,9 @@ impl Default for Settings {
             sb.insert(c.to_string(), a.to_string());
         }
         Self {
-            theme: "dark".into(),
+            theme: "glass".into(),
             app_language: AppLanguage::default(),
-            accent: 0xff0033,
+            accent: 0x2ba640,
             start_page: "home".into(),
             minimize_to_tray: false,
             grid_columns: 0,

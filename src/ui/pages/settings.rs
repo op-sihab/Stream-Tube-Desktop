@@ -198,7 +198,7 @@ impl SettingsPage {
 fn after_change(id: &str, window: &mut Window, cx: &mut App) {
     if id == "app-language" {
         crate::i18n::apply_component_locale();
-        window.set_window_title(&format!("{} - Stream Tube", t("Settings")));
+        window.set_window_title(&format!("{} - OpTube", t("Settings")));
     } else {
         apply_theme(Some(window), cx);
         crate::player::controller::apply_settings(cx);
