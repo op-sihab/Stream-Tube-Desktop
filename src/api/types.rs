@@ -8,6 +8,7 @@ pub struct VideoItem {
     pub channel_id: Option<String>,
     pub channel_avatar: Option<String>,
     pub thumbnail: String,
+    pub compact_thumbnail: Option<String>,
     pub duration_text: Option<String>,
     pub duration_secs: Option<u64>,
     pub views_text: Option<String>,
@@ -18,6 +19,16 @@ pub struct VideoItem {
     pub is_live: bool,
     pub is_short: bool,
     pub is_upcoming: bool,
+    /// Set when the card stands for a show (podcast, series): the playlist of its
+    /// episodes, which is what opening the card should show.
+    pub playlist_id: Option<String>,
+    /// Only channel members can watch it (youtube.com's green "Members only" label).
+    #[serde(default)]
+    pub is_members_only: bool,
+    /// youtube.com's "Not interested" feedback token from this item's menu. It
+    /// is tied to the session that fetched the page, so it is never saved.
+    #[serde(skip)]
+    pub feedback_token: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -79,6 +90,7 @@ pub struct WatchInfo {
     pub date_text: String,
     pub likes_text: Option<String>,
     pub description: String,
+    pub description_links: Vec<DescriptionLink>,
     pub channel: ChannelItem,
     pub chapters: Vec<Chapter>,
     /// "Most replayed" graph: (start s, duration s, intensity 0..1)
@@ -96,8 +108,16 @@ pub struct WatchInfo {
     pub playlist: Option<WatchPlaylist>,
 }
 
+#[derive(Clone, Debug)]
+pub struct DescriptionLink {
+    pub range: std::ops::Range<usize>,
+    pub url: String,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct WatchPlaylist {
+    /// YouTube's playlist id; kept with the API payload for links and history.
+    #[allow(dead_code)]
     pub id: String,
     pub title: String,
     pub items: Vec<VideoItem>,
@@ -122,6 +142,17 @@ pub struct Comment {
     pub emojis: Vec<(String, String)>,
     /// GIF or sticker posted with the comment: (URL, width / height)
     pub image: Option<(String, f32)>,
+    pub(crate) actions: CommentActions,
+}
+
+#[derive(Clone, Debug, Default)]
+pub(crate) struct CommentActions {
+    pub like: Vec<String>,
+    pub unlike: Vec<String>,
+    pub reply: Option<String>,
+    pub liked: bool,
+    pub unliked_count: String,
+    pub liked_count: String,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -131,12 +162,19 @@ pub struct CommentPage {
     pub count_text: Option<String>,
     pub sort_top_token: Option<String>,
     pub sort_new_token: Option<String>,
+    pub(crate) create_params: Option<String>,
+    pub(crate) account: Option<std::sync::Arc<()>>,
 }
 
 #[derive(Clone, Debug, Default)]
 pub struct ChannelTab {
     pub title: String,
+    /// what the tab is, whatever language its title is in: the last part of its
+    /// URL ("featured", "videos", "shorts", "streams", "playlists", …)
+    pub kind: String,
     pub params: Option<String>,
+    /// whether YouTube marks this tab as selected; kept for channel-page UI.
+    #[allow(dead_code)]
     pub selected: bool,
 }
 
@@ -146,6 +184,16 @@ pub struct ChannelPage {
     pub banner: Option<String>,
     pub tabs: Vec<ChannelTab>,
     pub page: Page,
+    /// the tab's sort chips (Latest, Popular, Oldest), each with the
+    /// continuation that loads the tab sorted that way
+    pub sort_chips: Vec<SortChip>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SortChip {
+    pub title: String,
+    pub token: String,
+    pub selected: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -158,6 +206,8 @@ pub struct PlaylistPage {
 
 #[derive(Clone, Debug, Default)]
 pub struct StreamFormat {
+    /// YouTube's format id; kept for diagnostics and format-specific features.
+    #[allow(dead_code)]
     pub itag: u32,
     pub url: String,
     pub mime: String,
@@ -176,6 +226,9 @@ pub struct StreamFormat {
 
 #[derive(Clone, Debug, Default)]
 pub struct CaptionTrack {
+    pub json3_url: Option<String>,
+    /// YouTube's native format, with the pens and positions of styled tracks.
+    pub srv3_url: Option<String>,
     pub lang: String,
     pub name: String,
     pub url: String,
@@ -214,13 +267,38 @@ impl Storyboard {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EndScreenTarget {
+    Video { id: String, playlist_id: Option<String> },
+    Playlist { id: String, video_id: Option<String> },
+    Channel { id: String },
+}
+
+#[derive(Clone, Debug)]
+pub struct EndScreenElement {
+    pub style: String,
+    pub title: String,
+    pub image: Option<String>,
+    pub left: f32,
+    pub top: f32,
+    pub width: f32,
+    pub aspect_ratio: f32,
+    pub start_secs: f64,
+    pub end_secs: f64,
+    pub target: Option<EndScreenTarget>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct StreamInfo {
+    /// YouTube's video id; kept with the API payload for links and history.
+    #[allow(dead_code)]
     pub id: String,
     pub title: String,
     pub author: String,
     pub channel_id: String,
     pub length_secs: u64,
+    /// view count from the API; kept for video details that show it.
+    #[allow(dead_code)]
     pub view_count: Option<u64>,
     pub description: String,
     pub is_live: bool,
@@ -229,11 +307,19 @@ pub struct StreamInfo {
     pub audio: Vec<StreamFormat>,
     pub muxed: Vec<StreamFormat>,
     pub captions: Vec<CaptionTrack>,
+    /// Original audio language code detected from stream/HLS/yt-dlp metadata, if available.
+    pub original_language: Option<String>,
+    /// Default caption track index for the original audio track, if reported by YouTube.
+    pub default_caption_index: Option<usize>,
     pub storyboard: Option<Storyboard>,
+    /// YouTube's static loudness offset in dB: positive when the track is louder
+    /// than the playback reference and should be turned down.
+    pub loudness_db: Option<f64>,
     pub source: &'static str,
     /// Play `hls_url` (through the proxy); `video` then only lists the HLS
     /// variants so the quality menu has something to offer.
     pub hls_only: bool,
+    pub endscreen: Vec<EndScreenElement>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
