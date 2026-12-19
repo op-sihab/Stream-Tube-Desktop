@@ -70,7 +70,7 @@ impl Pal {
                 chip: hsla(0.43, 0.30, 0.17, 0.76),
                 chip_active_bg: rgb(accent).into(),
                 chip_active_fg: rgb(0x04120a).into(),
-                overlay: hsla(0.44, 0.40, 0.03, 0.84),
+                members: rgb(0x2ba640).into(),
             }
         } else if dark {
             Self {

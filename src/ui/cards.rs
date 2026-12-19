@@ -1321,7 +1321,7 @@ pub fn video_card_skeleton(idx: usize, width: Pixels, show_channel: bool, cx: &A
 
 /// Responsive grid of pulsing video card skeletons.
 pub fn home_skeleton_grid(avail: Pixels, count: usize, show_channel: bool, cx: &App) -> Div {
-    let (_, card_w) = grid_columns(avail, 300.0);
+    let (_, card_w) = grid_columns(avail, 300.0, px(16.));
     let items: Vec<AnyElement> = (0..count).map(|i| video_card_skeleton(i, card_w, show_channel, cx)).collect();
     grid(items, avail)
 }
