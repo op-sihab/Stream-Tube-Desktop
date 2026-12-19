@@ -148,6 +148,13 @@ fn recently_uploaded() -> anyhow::Result<Vec<Item>> {
 }
 
 /// Only the first home load of a session starts from the cache.
+/// Feeds already fetched this session, per chip: switching chips or coming back to Home
+/// shows the last one at once while a fresh one loads behind it (OpTube).
+type MemFeed = (std::time::Instant, Arc<Vec<Item>>, Option<String>);
+static MEM_FEEDS: std::sync::LazyLock<parking_lot::Mutex<std::collections::HashMap<usize, MemFeed>>> =
+    std::sync::LazyLock::new(Default::default);
+const MEM_FEED_MAX_AGE: std::time::Duration = std::time::Duration::from_secs(15 * 60);
+
 static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub struct HomePage {
@@ -292,6 +299,15 @@ impl HomePage {
                 from_cache = true;
             }
         }
+        if !from_cache && !crate::incognito::active() {
+            if let Some((at, items, cont)) = MEM_FEEDS.lock().get(&chip).cloned() {
+                if at.elapsed() < MEM_FEED_MAX_AGE {
+                    self.items = Load::Ready(items);
+                    self.continuation = cont;
+                    from_cache = true;
+                }
+            }
+        }
         let shown_at = std::time::Instant::now();
         cx.spawn(async move |this, cx| {
             let res = blocking(move || -> anyhow::Result<(Vec<Item>, Option<String>)> {
@@ -410,6 +426,9 @@ impl HomePage {
                     Ok((items, cont)) => {
                         if chip == 0 && !items.is_empty() {
                             save_home(&items);
+                        }
+                        if !items.is_empty() && !crate::incognito::active() {
+                            MEM_FEEDS.lock().insert(chip, (std::time::Instant::now(), Arc::new(items.clone()), cont.clone()));
                         }
                         // the cached feed stays if the user is already scrolling through it,
                         // or has been looking at it for a while: a slow fetch must not swap the

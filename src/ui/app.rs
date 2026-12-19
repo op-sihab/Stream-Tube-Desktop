@@ -3973,7 +3973,7 @@ impl AppView {
                         .cursor_pointer()
                         .when(active, |d| d.bg(p.chip))
                         .hover(move |s| s.bg(p.hover))
-                        .child(icon(ic).size_5().text_color(if active { p.accent } else { p.text }))
+                        .child(nav_icon(ic, active).size_5().text_color(if active { p.accent } else { p.text }))
                         .child(div().w_full().truncate().text_center().text_size(px(10.)).text_color(p.text).child(label)),
                     r,
                     None,
@@ -4015,7 +4015,7 @@ impl AppView {
                 .child(div().flex_1().min_w_0().truncate().child(label))
         };
         let ic = |name: &str, active: bool| -> AnyElement {
-            icon(name).size_5().text_color(if active { p.accent } else { p.text }).into_any_element()
+            nav_icon(name, active).size_5().text_color(if active { p.accent } else { p.text }).into_any_element()
         };
         let entry = |id: &'static str, name: &'static str, label: &str, r: Route, active: bool, cx: &mut Context<Self>| {
             Self::bind_sidebar_nav(row(id.into(), ic(name, active), t(label).to_string(), active), r, None, cx)

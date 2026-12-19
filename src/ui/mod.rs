@@ -163,6 +163,18 @@ pub fn icon(name: &str) -> Svg {
     svg().path(SharedString::from(format!("icons/{name}.svg"))).flex_none().size_5()
 }
 
+/// Navigation icons that have a solid twin (`<name>-fill`), shown for the active page.
+const FILLED: &[&str] = &["house", "zap", "tv", "list-video", "circle-user", "download", "clock", "bookmark", "history"];
+
+/// An outline icon that turns solid when `active`, like a modern app's tab bar.
+pub fn nav_icon(name: &str, active: bool) -> Svg {
+    if active && FILLED.contains(&name) {
+        icon(&format!("{name}-fill"))
+    } else {
+        icon(name)
+    }
+}
+
 // ───────────────────────── background work ─────────────────────────
 
 /// Runs blocking work on a dedicated OS thread and returns a future for its result.
