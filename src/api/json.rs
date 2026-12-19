@@ -591,20 +591,6 @@ pub fn parse_count(s: &str) -> Option<u64> {
     Some((num * mult).round() as u64)
 }
 
-/// "27K", "1.2M", "27,124", "3 likes" -> a number; None without digits.
-pub fn parse_count(s: &str) -> Option<u64> {
-    let t: String = s.trim().chars().filter(|c| *c != ',' && !c.is_whitespace()).collect();
-    let end = t.find(|c: char| !(c.is_ascii_digit() || c == '.')).unwrap_or(t.len());
-    let num: f64 = t[..end].parse().ok()?;
-    let mult = match t[end..].chars().next().map(|c| c.to_ascii_uppercase()) {
-        Some('K') => 1e3,
-        Some('M') => 1e6,
-        Some('B') => 1e9,
-        _ => 1.0,
-    };
-    Some((num * mult).round() as u64)
-}
-
 pub fn compact_number(n: u64) -> String {
     match n {
         0..=999 => n.to_string(),

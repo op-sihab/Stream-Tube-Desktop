@@ -402,38 +402,6 @@ unsafe fn preload_vulkan_loader() {
     }
 }
 
-/// libmpv-2.dll links against vulkan-1.dll, which Windows only has when the GPU
-/// driver installed it (not with older Intel graphics such as HD 4000, or in
-/// some VMs). Without it libmpv fails to load at all, even though playback here
-/// never uses Vulkan. The app ships the Khronos loader in a sub-folder and loads
-/// it only when the system has none; once a module named vulkan-1.dll is loaded,
-/// Windows uses it to satisfy libmpv's import.
-#[cfg(windows)]
-unsafe fn preload_vulkan_loader() {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    static DONE: AtomicBool = AtomicBool::new(false);
-    if DONE.swap(true, Ordering::SeqCst) {
-        return;
-    }
-    // system copy (System32), never one from the current directory
-    let sys = std::env::var_os("SystemRoot")
-        .map(|r| std::path::PathBuf::from(r).join("System32").join("vulkan-1.dll"))
-        .filter(|p| p.is_file());
-    if sys.is_some() {
-        return;
-    }
-    let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.to_path_buf())) else { return };
-    for p in [dir.join("vulkan").join("vulkan-1.dll"), std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/third_party/vulkan/vulkan-1.dll"))] {
-        if p.is_file() {
-            if let Ok(l) = unsafe { Library::new(&p) } {
-                // stays loaded for the life of the process
-                std::mem::forget(l);
-                return;
-            }
-        }
-    }
-}
-
 pub fn available() -> bool {
     lib().is_ok()
 }

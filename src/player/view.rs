@@ -828,11 +828,6 @@ impl Render for PlayerView {
                 if (this.drag_seek.is_some() || this.drag_vol || this.drag_speed || this.drag_cap.is_some() || this.drag_align.is_some()) && ev.pressed_button != Some(MouseButton::Left) {
                     this.finish_drag(cx);
                 }
-                // a seek or volume drag whose release we missed (something under
-                // the pointer kept it) ends here, where the button was last held
-                if (this.drag_seek.is_some() || this.drag_vol) && ev.pressed_button != Some(MouseButton::Left) {
-                    this.finish_drag(cx);
-                }
                 if let Some(_) = this.drag_seek {
                     let f = Self::frac_in(this.seek_bounds.get(), ev.position.x);
                     this.drag_seek = Some(f);

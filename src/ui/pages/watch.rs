@@ -109,29 +109,6 @@ fn jump_to(t: f64, window: &mut Window, cx: &mut App) {
     scroll_page_key("home", false, window);
 }
 
-/// The chapters panel beside the player is open (toggled from the player's
-/// chapter title or the description; closed again for each new video).
-static CHAPTERS_OPEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-pub fn toggle_chapters(cx: &mut App) {
-    CHAPTERS_OPEN.fetch_xor(true, std::sync::atomic::Ordering::SeqCst);
-    cx.refresh_windows();
-}
-
-fn chapters_open() -> bool {
-    CHAPTERS_OPEN.load(std::sync::atomic::Ordering::SeqCst)
-}
-
-/// Seeks to a chapter or timestamp and brings the player back into view.
-fn jump_to(t: f64, window: &mut Window, cx: &mut App) {
-    player(cx).update(cx, |p, cx| {
-        p.seek_to(t);
-        p.set_paused(false);
-        cx.notify();
-    });
-    scroll_page_key("home", false, window);
-}
-
 impl WatchPage {
     /// Live tests: (one column, comments open, comments loaded, related loaded).
     #[cfg(test)]
