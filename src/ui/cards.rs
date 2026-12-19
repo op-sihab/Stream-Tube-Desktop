@@ -160,6 +160,7 @@ pub fn thumbnail(v: &VideoItem, url: String, w: Pixels, h: Pixels, radius: Pixel
         .rounded(radius)
         .overflow_hidden()
         .bg(p.surface)
+        .when(p.glass, |d| d.border_1().border_color(p.border))
         // the card's ratio: otherwise the image's own (4:3 for letterboxed
         // sddefault/hqdefault) wins over the size, the image ends up taller than
         // the card and shows top-aligned with the bottom cut off
@@ -471,8 +472,10 @@ fn hover_backdrop(cx: &App) -> impl IntoElement {
         .bottom(px(-8.))
         .left(px(-8.))
         .right(px(-8.))
-        .rounded_xl()
-        .bg(p.surface)
+        .rounded_2xl()
+        .bg(if p.glass { p.surface2 } else { p.surface })
+        // Green Glass: a soft accent edge and shadow lift the hovered card
+        .when(p.glass, |d| d.border_1().border_color(p.accent.opacity(0.32)).shadow_lg())
         .invisible()
         .group_hover("card", |s| s.visible())
 }
@@ -1243,6 +1246,14 @@ pub fn grid_columns(avail: Pixels, min_card: f32, gap: Pixels) -> (usize, Pixels
 
 // ───────────────────────── skeleton loaders (OpTube) ─────────────────────────
 
+/// Soft breathing pulse. The phase comes from the trailing `-<index>` of the element id, so
+/// neighbouring placeholders peak one after another and read as a wave, not a blink.
+fn wave_animation(id: &str) -> Animation {
+    let idx = id.rsplit('-').next().and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
+    let phase = (idx % 8) as f32 * 0.07;
+    Animation::new(std::time::Duration::from_millis(1500)).repeat().with_easing(move |t| 0.5 - 0.5 * ((t + phase) * std::f32::consts::TAU).cos())
+}
+
 /// Animated pulsing skeleton placeholder block matching the active theme (including Green Glass).
 pub fn skeleton_block(id: impl Into<SharedString>, w: Option<Pixels>, h: Pixels, radius: Pixels, cx: &App) -> impl IntoElement {
     let p = pal(cx);
@@ -1254,13 +1265,8 @@ pub fn skeleton_block(id: impl Into<SharedString>, w: Option<Pixels>, h: Pixels,
         .when(p.glass, |d| d.border_1().border_color(p.border))
         .when_some(w, |d, width| d.w(width))
         .when(w.is_none(), |d| d.w_full());
-    base.with_animation(
-        ElementId::Name(id),
-        Animation::new(std::time::Duration::from_millis(1350))
-            .repeat()
-            .with_easing(pulsating_between(0.0, 1.0)),
-        |d, t| d.opacity(0.36 + 0.48 * t),
-    )
+    let anim = wave_animation(&id);
+    base.with_animation(ElementId::Name(id), anim, |d, t| d.opacity(0.34 + 0.5 * t))
 }
 
 fn skeleton_rel_line(id: impl Into<SharedString>, width_pct: f32, h: Pixels, cx: &App) -> impl IntoElement {
@@ -1272,13 +1278,7 @@ fn skeleton_rel_line(id: impl Into<SharedString>, width_pct: f32, h: Pixels, cx:
         .rounded(px(6.))
         .bg(if p.glass { p.surface2 } else { p.surface })
         .when(p.glass, |d| d.border_1().border_color(p.border))
-        .with_animation(
-            ElementId::Name(id),
-            Animation::new(std::time::Duration::from_millis(1350))
-                .repeat()
-                .with_easing(pulsating_between(0.0, 1.0)),
-            |d, t| d.opacity(0.36 + 0.48 * t),
-        )
+        .with_animation(ElementId::Name(id.clone()), wave_animation(&id), |d, t| d.opacity(0.34 + 0.5 * t))
 }
 
 /// Home / Subscriptions / Channel video card skeleton matching `video_card` 1:1.

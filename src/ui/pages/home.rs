@@ -596,7 +596,7 @@ impl Render for HomePage {
         };
         let body: AnyElement = match &self.items {
             _ if self.feed_hidden => div().into_any_element(),
-            Load::Loading => message(spinner(cx).into_any_element()),
+            Load::Loading => div().px_6().pt_2().child(home_skeleton_grid(width, columns * 3, true, cx)).into_any_element(),
             Load::Error(e) => message(error_state(e, cx).into_any_element()),
             Load::Ready(items) => {
                 let items = items.clone();

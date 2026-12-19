@@ -1127,7 +1127,7 @@ impl Render for PlayerView {
                     .cursor_pointer()
                     .child(div().size_2().rounded_full().bg(rgb(services::sponsor_category_color(&seg.category))))
                     .child(tf!("Skip {0}", translate(services::sponsor_category_name(&seg.category))))
-                    .child(icon("skip-forward").size_4().text_color(white()))
+                    .child(icon("skip-forward-fill").size_4().text_color(white()))
                     .on_click(move |_, _, cx| {
                         cx.stop_propagation();
                         pp.update(cx, |p, _| p.seek_to(end))
@@ -1889,7 +1889,7 @@ impl PlayerView {
                                 div()
                                     .id("mini-prev")
                                     .cursor_pointer()
-                                    .child(icon("skip-back").size_6().text_color(white()))
+                                    .child(icon("skip-back-fill").size_6().text_color(white()))
                                     .on_click(move |_, _, cx| {
                                         cx.stop_propagation();
                                         pp3.update(cx, |p, cx| {
@@ -1918,7 +1918,7 @@ impl PlayerView {
                                 div()
                                     .id("mini-next")
                                     .cursor_pointer()
-                                    .child(icon("skip-forward").size_6().text_color(white()))
+                                    .child(icon("skip-forward-fill").size_6().text_color(white()))
                                     .on_click(move |_, _, cx| {
                                         cx.stop_propagation();
                                         pp2.update(cx, |p, cx| {
@@ -2392,7 +2392,7 @@ impl PlayerView {
                         .cursor_pointer()
                         .text_sm()
                         .text_color(white())
-                        .child(icon("fast-forward").size_4().text_color(white()))
+                        .child(icon("fast-forward-fill").size_4().text_color(white()))
                         .when(label_jump, |button| button.child(translate("Jump ahead")))
                         .tooltip(|window, cx| component::tooltip::Tooltip::new(translate("Jump ahead")).build(window, cx))
                         .on_click(cx.listener(move |this, _, _, cx| {

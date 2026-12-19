@@ -700,7 +700,7 @@ impl ShortsPage {
                                         .on_click(cx.listener(move |this, _, window, cx| this.compose_comment(Some(id.clone()), params.clone(), window, cx))),
                                 )
                             })
-                            .when(c.hearted, |d| d.child(icon("heart").size_4().text_color(rgb(0xff0033))))
+                            .when(c.hearted, |d| d.child(icon("heart-fill").size_4().text_color(rgb(0xff0033))))
                             .children(toggle),
                     )
                     .children(self.comment_editor(Some(&c.id), cx)),

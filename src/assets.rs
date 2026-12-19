@@ -14,6 +14,10 @@ const EXTRA: &[(&str, &str)] = &[
     ("icons/download-fill.svg", r#"<path fill="currentColor" stroke="none" d="M11 3h2v8.6l2.3-2.3 1.4 1.4L12 15.4l-4.7-4.7 1.4-1.4L11 11.6zM4 17h2v2h12v-2h2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>"#),
     ("icons/clock-fill.svg", r#"<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 5v4.6l3.2 1.9-1 1.7L11 12.6V7z"/>"#),
     ("icons/bookmark-fill.svg", r#"<path fill="currentColor" stroke="none" d="M6 3h12a1 1 0 0 1 1 1v17.3a.5.5 0 0 1-.8.4L12 17l-6.2 4.7a.5.5 0 0 1-.8-.4V4a1 1 0 0 1 1-1z"/>"#),
+    ("icons/skip-forward-fill.svg", r#"<polygon fill="currentColor" points="5 4 15 12 5 20"/><line x1="19" x2="19" y1="5" y2="19"/>"#),
+    ("icons/skip-back-fill.svg", r#"<polygon fill="currentColor" points="19 20 9 12 19 4"/><line x1="5" x2="5" y1="19" y2="5"/>"#),
+    ("icons/fast-forward-fill.svg", r#"<polygon fill="currentColor" points="13 19 22 12 13 5"/><polygon fill="currentColor" points="2 19 11 12 2 5"/>"#),
+    ("icons/heart-fill.svg", r#"<path fill="currentColor" d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>"#),
     ("icons/history-fill.svg", r#"<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3a9 9 0 0 0-6.4 2.6L4 4v5h5L7.1 7.1A7 7 0 1 1 5 12H3a9 9 0 1 0 9-9Zm-1 4v5.4l3.7 2.2 1-1.7-2.7-1.6V7z"/>"#),
     // solid versions of Lucide icons, as youtube.com draws them: the player's
     // play / pause feedback and a video you liked or disliked

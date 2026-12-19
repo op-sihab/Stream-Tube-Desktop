@@ -328,7 +328,7 @@ impl Render for SearchPage {
             .pt_4()
             .child(div().flex().justify_center().child(div().w(width).child(header).children(filters)));
         let body = match &self.items {
-            Load::Loading => spinner(cx).into_any_element(),
+            Load::Loading => div().flex().justify_center().px_6().pt_4().child(div().w(width).child(search_skeleton_list(thumb_w, 6, cx))).into_any_element(),
             Load::Error(e) => error_state(e, cx).into_any_element(),
             Load::Ready(items) => {
                 let items = items.clone();
